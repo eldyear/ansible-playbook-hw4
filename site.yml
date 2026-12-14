@@ -1,0 +1,26 @@
+---
+- name: Install ClickHouse
+  hosts: clickhouse
+  become: true
+  roles:
+    - clickhouse
+
+- name: Install Vector
+  hosts: vector
+  become: true
+  vars:
+    clickhouse_host: "{{ hostvars['clickhouse-01']['ansible_host'] }}"
+  roles:
+    - vector-role
+
+- name: Install LightHouse
+  hosts: lighthouse
+  become: true
+  pre_tasks:
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+      when: ansible_os_family == "Debian"
+  roles:
+    - lighthouse-role
